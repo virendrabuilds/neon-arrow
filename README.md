@@ -8,8 +8,11 @@ Fast-paced neon arcade shooter. Dodge, shoot, survive the waves!
 
 ## 📱 PWA Features
 **Installable** — "Add to Home Screen" on mobile/desktop
+
 **Offline play** — Service worker caches everything
+
 **Fullscreen** — No browser UI when installed
+
 **Landscape lock** — Optimal for gameplay
 
 ---
