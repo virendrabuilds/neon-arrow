@@ -2,37 +2,15 @@
 
 Fast-paced neon arcade shooter. Dodge, shoot, survive the waves!
 
-**Play Online:** https://yourusername.github.io/neon-arrow (after enabling GitHub Pages)
-
----
-
-## 🚀 Quick Deploy to GitHub Pages
-
-### Option 1: Web Upload (Easiest)
-1. Create new repo at **github.com/new** → name it `neon-arrow` → Public
-2. Go to repo → **Add file → Upload files** → drag entire `neon-arrow-deploy` folder contents
-3. Commit → **Settings → Pages** → Source: "Deploy from a branch" → Branch: `main` → `/ (root)`
-4. Wait ~1 minute → Live at `https://yourusername.github.io/neon-arrow`
-
-### Option 2: Command Line
-```bash
-# In the neon-arrow-deploy folder
-git init
-git add .
-git commit -m "Initial commit: NEON ARROW"
-git branch -M main
-git remote add origin https://github.com/YOURUSERNAME/neon-arrow.git
-git push -u origin main
-```
-Then enable Pages in Settings (same as step 3 above).
+**Play Online:** https://virendrabuilds.github.io/neon-arrow/ (after enabling GitHub Pages)
 
 ---
 
 ## 📱 PWA Features
-- **Installable** — "Add to Home Screen" on mobile/desktop
-- **Offline play** — Service worker caches everything
-- **Fullscreen** — No browser UI when installed
-- **Landscape lock** — Optimal for gameplay
+**Installable** — "Add to Home Screen" on mobile/desktop
+**Offline play** — Service worker caches everything
+**Fullscreen** — No browser UI when installed
+**Landscape lock** — Optimal for gameplay
 
 ---
 
