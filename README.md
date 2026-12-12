@@ -25,7 +25,7 @@ Fast-paced neon arcade shooter. Dodge, shoot, survive the waves!
 | Space | Shoot |
 | P | Pause |
 
-**Touch:** Drag to move, tap to shoot
+**Touch:** Drag to move, Auto shoot
 
 ---
 
