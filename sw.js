@@ -1,4 +1,4 @@
-const CACHE_NAME = 'neon-arrow-v1';
+const CACHE_NAME = 'neon-arrow-v2';
 const ASSETS = [
   './',
   './index.html',
