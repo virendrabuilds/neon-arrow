@@ -89,10 +89,3 @@ Got suggestions, bug reports, or want to see a feature?
 
 Your input helps make NEON ARROW better for everyone.
 
-
-Got suggestions, bug reports, or want to see a feature? 
-- 🌐 Open an [issue](https://github.com/virendrabuilds/neon-arrow/issues) on GitHub
-- 💌 Or reply directly in the repo discussions
-- ✏️ Want to help? Fork the repo, make changes, and submit a PR!
-
-Your input helps make NEON ARROW better for everyone.
