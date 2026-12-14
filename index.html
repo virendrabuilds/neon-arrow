@@ -116,57 +116,57 @@ window.addEventListener('keydown',e=>{if(e.code==='ArrowLeft'||e.code==='KeyA')k
 window.addEventListener('keyup',e=>{if(e.code==='ArrowLeft'||e.code==='KeyA')keys.left=false;if(e.code==='ArrowRight'||e.code==='KeyD')keys.right=false;if(e.code==='Space')keys.space=false;});
 startBtn.addEventListener('click',startGame);
 
-// Touch: direct follow touch position, auto-shoot while touching
+// Touch: instant drag to move, auto-shoot
 function movePlayerToTouch(clientX) {
   const rect = canvas.getBoundingClientRect();
   if (!rect.width) return;
-  const touchX = clientX - rect.left;
-  const canvasX = (touchX / rect.width) * W;
-  player.x = canvasX - player.w / 2;
+  // Calculate relative X position
+  const relativeX = (clientX - rect.left) / rect.width;
+  // Map to game width and apply directly to player
+  player.x = relativeX * W - player.w / 2;
+  // Keep inside bounds
   player.x = Math.max(0, Math.min(W - player.w, player.x));
 }
 
 let touchActive = false;
-canvas.addEventListener('touchstart',e=>{
-  if(gameState!=='playing')return;
+canvas.addEventListener('touchstart', e => {
+  if (gameState !== 'playing') return;
   e.preventDefault();
   touchActive = true;
-  keys.space = true; // auto-shoot
+  keys.space = true;
   movePlayerToTouch(e.touches[0].clientX);
-},{passive:false});
+}, {passive: false});
 
-canvas.addEventListener('touchmove',e=>{
-  if(gameState!=='playing' || !touchActive)return;
+canvas.addEventListener('touchmove', e => {
+  if (gameState !== 'playing' || !touchActive) return;
   e.preventDefault();
+  // Move directly to the new touch position
   movePlayerToTouch(e.touches[0].clientX);
-},{passive:false});
+}, {passive: false});
 
-canvas.addEventListener('touchend',e=>{
+canvas.addEventListener('touchend', e => {
   touchActive = false;
   keys.space = false;
-},{passive:false});
+}, {passive: false});
 
-canvas.addEventListener('touchcancel',e=>{
+canvas.addEventListener('touchcancel', e => {
   touchActive = false;
   keys.space = false;
-},{passive:false});
+}, {passive: false});
 
-// Mouse drag support for desktop testing
-let mouseActive = false;
-canvas.addEventListener('mousedown',e=>{
-  if(gameState!=='playing')return;
-  mouseActive = true;
+// Optimized Mouse support
+canvas.addEventListener('mousedown', e => {
+  if (gameState !== 'playing') return;
   keys.space = true;
   movePlayerToTouch(e.clientX);
 });
 
-canvas.addEventListener('mousemove',e=>{
-  if(gameState!=='playing' || !mouseActive)return;
+canvas.addEventListener('mousemove', e => {
+  if (gameState !== 'playing' || !keys.space) return;
   movePlayerToTouch(e.clientX);
 });
 
-window.addEventListener('mouseup',()=>{
-  mouseActive = false;
+window.addEventListener('mouseup', () => {
   keys.space = false;
 });
 
