@@ -116,51 +116,59 @@ window.addEventListener('keydown',e=>{if(e.code==='ArrowLeft'||e.code==='KeyA')k
 window.addEventListener('keyup',e=>{if(e.code==='ArrowLeft'||e.code==='KeyA')keys.left=false;if(e.code==='ArrowRight'||e.code==='KeyD')keys.right=false;if(e.code==='Space')keys.space=false;});
 startBtn.addEventListener('click',startGame);
 
-// Touch: drag to move, auto-shoot while touching
+// Touch: direct follow touch position, auto-shoot while touching
+function movePlayerToTouch(clientX) {
+  const rect = canvas.getBoundingClientRect();
+  if (!rect.width) return;
+  const touchX = clientX - rect.left;
+  const canvasX = (touchX / rect.width) * W;
+  player.x = canvasX - player.w / 2;
+  player.x = Math.max(0, Math.min(W - player.w, player.x));
+}
+
 let touchActive = false;
-let touchStartX = 0;
 canvas.addEventListener('touchstart',e=>{
   if(gameState!=='playing')return;
   e.preventDefault();
-  const rect = canvas.getBoundingClientRect();
-  touchStartX = e.touches[0].clientX - rect.left;
   touchActive = true;
   keys.space = true; // auto-shoot
+  movePlayerToTouch(e.touches[0].clientX);
 },{passive:false});
+
 canvas.addEventListener('touchmove',e=>{
   if(gameState!=='playing' || !touchActive)return;
   e.preventDefault();
-  const rect = canvas.getBoundingClientRect();
-  const currentX = e.touches[0].clientX - rect.left;
-  const dx = currentX - touchStartX;
-  const deadZone = rect.width * 0.03;
-  if(dx > deadZone){keys.right=true;keys.left=false;}
-  else if(dx < -deadZone){keys.left=true;keys.right=false;}
-  else {keys.left=keys.right=false;}
+  movePlayerToTouch(e.touches[0].clientX);
 },{passive:false});
-canvas.addEventListener('touchend',()=>{touchActive=false;keys.left=keys.right=keys.space=false;});
-canvas.addEventListener('touchcancel',()=>{touchActive=false;keys.left=keys.right=keys.space=false;});
 
-// Also support mouse drag for testing
+canvas.addEventListener('touchend',e=>{
+  touchActive = false;
+  keys.space = false;
+},{passive:false});
+
+canvas.addEventListener('touchcancel',e=>{
+  touchActive = false;
+  keys.space = false;
+},{passive:false});
+
+// Mouse drag support for desktop testing
 let mouseActive = false;
 canvas.addEventListener('mousedown',e=>{
   if(gameState!=='playing')return;
-  const rect = canvas.getBoundingClientRect();
-  touchStartX = e.clientX - rect.left;
   mouseActive = true;
   keys.space = true;
+  movePlayerToTouch(e.clientX);
 });
+
 canvas.addEventListener('mousemove',e=>{
   if(gameState!=='playing' || !mouseActive)return;
-  const rect = canvas.getBoundingClientRect();
-  const currentX = e.clientX - rect.left;
-  const dx = currentX - touchStartX;
-  const deadZone = rect.width * 0.03;
-  if(dx > deadZone){keys.right=true;keys.left=false;}
-  else if(dx < -deadZone){keys.left=true;keys.right=false;}
-  else {keys.left=keys.right=false;}
+  movePlayerToTouch(e.clientX);
 });
-window.addEventListener('mouseup',()=>{mouseActive=false;keys.left=keys.right=keys.space=false;});
+
+window.addEventListener('mouseup',()=>{
+  mouseActive = false;
+  keys.space = false;
+});
 
 init();loop();
 </script>
