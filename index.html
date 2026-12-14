@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <meta name="description" content="NEON ARROW - Fast-paced arcade shooter. Dodge, shoot, survive the waves!">
 <meta name="theme-color" content="#0a0a1a">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -14,13 +14,14 @@
 <link rel="apple-touch-icon" href="icon-192.png">
 <style>
   * {margin:0;padding:0;box-sizing:border-box;}
-  body {background:linear-gradient(135deg,#0a0a1a 0%,#1a1a3a 50%,#0f0f2f 100%);color:#fff;font-family:'Segoe UI',system-ui,sans-serif;min-height:100vh;display:flex;flex-direction:column;align-items:center;overflow:hidden;}
-  #ui {width:900px;max-width:100vw;display:flex;justify-content:space-between;align-items:center;padding:10px 20px;font-size:16px;z-index:20;position:relative;}
-  .stat {display:flex;align-items:center;gap:8px;background:rgba(255,255,255,0.08);padding:8px 16px;border-radius:8px;backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,0.1);}
-  .stat-icon {font-size:20px;}.stat-value {font-weight:700;font-size:18px;color:#ffd700;text-shadow:0 0 10px #ffd700;}
+  html,body{overscroll-behavior:none;-webkit-tap-highlight-color:transparent;touch-action:none;}
+  body {background:linear-gradient(135deg,#0a0a1a 0%,#1a1a3a 50%,#0f0f2f 100%);color:#fff;font-family:'Segoe UI',system-ui,sans-serif;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;align-items:center;overflow:hidden;}
+  #ui {width:100%;max-width:900px;display:flex;justify-content:space-between;align-items:center;padding:5px 10px;font-size:14px;z-index:20;position:relative;}
+  .stat {display:flex;align-items:center;gap:4px;background:rgba(255,255,255,0.08);padding:4px 8px;border-radius:6px;backdrop-filter:blur(5px);border:1px solid rgba(255,255,255,0.1);}
+  .stat-icon {font-size:16px;}.stat-value {font-weight:700;font-size:14px;color:#ffd700;text-shadow:0 0 5px #ffd700;}
   #highScore .stat-value {color:#ff6b6b;}#level .stat-value {color:#4ecdc4;}#lives .stat-value {color:#ff6b9d;}
-  #gameContainer {position:relative;width:900px;max-width:100vw;height:600px;}
-  canvas {display:block;width:100%;height:100%;background:#050515;border-radius:12px;box-shadow:0 0 40px rgba(0,255,200,0.15),inset 0 0 60px rgba(0,0,0,0.5);border:2px solid rgba(0,255,200,0.3);touch-action:none;}
+  #gameContainer {position:relative;width:min(100vw, 900px, calc((100dvh - 60px) * 1.5));aspect-ratio:3/2;margin:0 auto;}
+  canvas {display:block;width:100%;height:100%;background:#050515;border-radius:8px;box-shadow:0 0 30px rgba(0,255,200,0.15),inset 0 0 60px rgba(0,0,0,0.5);border:2px solid rgba(0,255,200,0.3);touch-action:none;}
   #overlay {position:absolute;top:0;left:0;width:100%;height:100%;background:rgba(5,5,21,0.98);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;border-radius:12px;z-index:10;transition:opacity 0.3s,visibility 0.3s;}
   #overlay.hidden {opacity:0;visibility:hidden;pointer-events:none;}
   #overlay h1 {font-size:48px;background:linear-gradient(135deg,#ffd700,#ff6b6b,#4ecdc4);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;text-shadow:0 0 30px rgba(255,215,0,0.5);}
@@ -32,7 +33,23 @@
   .key kbd {background:rgba(0,0,0,0.5);padding:2px 8px;border-radius:4px;font-family:monospace;font-size:13px;border:1px solid rgba(255,255,255,0.2);}
   #notification {position:absolute;top:80px;left:50%;transform:translateX(-50%);padding:10px 20px;background:rgba(0,0,0,0.8);border-radius:8px;font-size:16px;color:#ffd700;z-index:15;opacity:0;transition:opacity 0.3s;pointer-events:none;white-space:nowrap;}
   #notification.show {opacity:1;}
-  @media (max-width:960px){#gameContainer{height:calc(100vh-80px);}canvas{border-radius:0;}#overlay{border-radius:0;}}
+  @media (max-width:960px){
+    #ui{width:100vw;max-width:100vw;padding:5px 6px;gap:4px;flex-wrap:nowrap;justify-content:space-between;box-sizing:border-box;}
+    .stat{padding:4px 6px;font-size:11px;gap:3px;flex:1 1 0;min-width:0;justify-content:center;white-space:nowrap;}
+    .stat-icon{font-size:13px;}
+    .stat-value{font-size:13px;}
+    #gameContainer{width:min(100vw, calc((100dvh - 58px) * 1.5));}
+    canvas{border-radius:0;}
+    #overlay{border-radius:0;}
+    #overlay h1{font-size:32px;}
+    .btn{padding:10px 28px;font-size:15px;}
+  }
+  @media (max-width:400px){
+    .stat{padding:3px 4px;font-size:10px;}
+    .stat-icon{font-size:11px;}
+    .stat-value{font-size:12px;}
+    #overlay h1{font-size:26px;}
+  }
   #installPrompt {position:fixed;bottom:20px;right:20px;background:linear-gradient(135deg,#4ecdc4,#29b6b6);color:#000;padding:12px 20px;border-radius:50px;font-weight:700;box-shadow:0 4px 20px rgba(78,205,196,0.4);z-index:100;display:none;animation:slideUp 0.3s ease;}
   @keyframes slideUp {from{opacity:0;transform:translateY(20px);}to{opacity:1;transform:translateY(0);}}
   /* Touch indicator */
@@ -116,59 +133,41 @@ window.addEventListener('keydown',e=>{if(e.code==='ArrowLeft'||e.code==='KeyA')k
 window.addEventListener('keyup',e=>{if(e.code==='ArrowLeft'||e.code==='KeyA')keys.left=false;if(e.code==='ArrowRight'||e.code==='KeyD')keys.right=false;if(e.code==='Space')keys.space=false;});
 startBtn.addEventListener('click',startGame);
 
-// Touch: instant drag to move, auto-shoot
+// Pointer controls: 1:1 finger-follow, zero smoothing/lag, auto-shoot while dragging
 function movePlayerToTouch(clientX) {
+  if (!player) return;
   const rect = canvas.getBoundingClientRect();
   if (!rect.width) return;
-  // Calculate relative X position
-  const relativeX = (clientX - rect.left) / rect.width;
-  // Map to game width and apply directly to player
-  player.x = relativeX * W - player.w / 2;
-  // Keep inside bounds
+  player.x = ((clientX - rect.left) / rect.width) * W - player.w / 2;
   player.x = Math.max(0, Math.min(W - player.w, player.x));
 }
-
-let touchActive = false;
-canvas.addEventListener('touchstart', e => {
+function endPointer() {
+  keys.space = false;
+  keys.left = false;
+  keys.right = false;
+}
+canvas.addEventListener('pointerdown', e => {
   if (gameState !== 'playing') return;
   e.preventDefault();
-  touchActive = true;
-  keys.space = true;
-  movePlayerToTouch(e.touches[0].clientX);
-}, {passive: false});
-
-canvas.addEventListener('touchmove', e => {
-  if (gameState !== 'playing' || !touchActive) return;
-  e.preventDefault();
-  // Move directly to the new touch position
-  movePlayerToTouch(e.touches[0].clientX);
-}, {passive: false});
-
-canvas.addEventListener('touchend', e => {
-  touchActive = false;
-  keys.space = false;
-}, {passive: false});
-
-canvas.addEventListener('touchcancel', e => {
-  touchActive = false;
-  keys.space = false;
-}, {passive: false});
-
-// Optimized Mouse support
-canvas.addEventListener('mousedown', e => {
-  if (gameState !== 'playing') return;
+  try { canvas.setPointerCapture(e.pointerId); } catch(err) {}
   keys.space = true;
   movePlayerToTouch(e.clientX);
-});
+  // Draw immediately so the ship reacts this same frame
+  draw();
+}, {passive: false});
 
-canvas.addEventListener('mousemove', e => {
+canvas.addEventListener('pointermove', e => {
   if (gameState !== 'playing' || !keys.space) return;
-  movePlayerToTouch(e.clientX);
-});
+  // Process every coalesced sample for a smooth, lag-free drag
+  const events = (e.getCoalescedEvents && e.getCoalescedEvents().length) ? e.getCoalescedEvents() : [e];
+  for (const ev of events) movePlayerToTouch(ev.clientX);
+  draw();
+}, {passive: false});
 
-window.addEventListener('mouseup', () => {
-  keys.space = false;
-});
+canvas.addEventListener('pointerup', endPointer);
+canvas.addEventListener('pointercancel', endPointer);
+canvas.addEventListener('pointerleave', endPointer);
+window.addEventListener('blur', endPointer);
 
 init();loop();
 </script>

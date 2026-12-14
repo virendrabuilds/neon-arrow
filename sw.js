@@ -1,4 +1,4 @@
-const CACHE_NAME = 'neon-arrow-v2';
+const CACHE_NAME = 'neon-arrow-v3';
 const ASSETS = [
   './',
   './index.html',
@@ -25,7 +25,28 @@ self.addEventListener('activate', e => {
 });
 
 self.addEventListener('fetch', e => {
+  // Network-first for the game page so fixes reach phones immediately.
+  // Cache-first for static icons/manifest.
+  const url = new URL(e.request.url);
+  const isPage = e.request.mode === 'navigate' || url.pathname.endsWith('index.html') || url.pathname.endsWith('/');
+  if (isPage) {
+    e.respondWith(
+      fetch(e.request)
+        .then(res => {
+          const copy = res.clone();
+          caches.open(CACHE_NAME).then(c => c.put(e.request, copy));
+          return res;
+        })
+        .catch(() => caches.match(e.request).then(res => res || caches.match('./index.html')))
+    );
+    return;
+  }
   e.respondWith(
-    caches.match(e.request).then(res => res || fetch(e.request).catch(() => caches.match('./index.html')))
+    caches.match(e.request).then(res => res || fetch(e.request))
   );
+});
+
+// Allow the page to force an update check
+self.addEventListener('message', e => {
+  if (e.data && e.data.type === 'SKIP_WAITING') self.skipWaiting();
 });
